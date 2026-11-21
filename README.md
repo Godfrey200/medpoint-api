@@ -5,39 +5,13 @@ Secure REST API for small clinics in Kampala, Uganda.
 Capstone Project – TechCrush Backend.
 
 Stack
-
-
-
-
-
 Node.js 20+
-
-
-
 Express.js
-
-
-
 MongoDB + Mongoose
-
-
-
 JWT (Access + Refresh Token Rotation)
-
-
-
 Zod validation
-
-
-
 GROQ AI (triage)
-
-
-
 Nodemailer
-
-
-
 Cloudinary (patient photos)
 
 Quick Start (Week 1 Days 1-2)
@@ -72,54 +46,22 @@ src/
 
 Implementation Roadmap
 
-
-
-
-
 Week 1: Foundation + Auth
-
-
 
 Week 2: Patients + Triage AI + Appointments
 
-
-
 Week 3: Queue + Drugs + Inventory
 
-
-
 Week 4: Prescriptions + Transactions + Reports
-
-
 
 Week 5: Hardening + Docs + Defense
 
 Security Highlights
-
-
-
-
-
 bcryptjs (12 rounds)
-
-
-
 JWT 15m access + 7d refresh with rotation
-
-
-
 RBAC middleware
-
-
-
 Zod + express-mongo-sanitize + helmet + hpp + rate limiting
-
-
-
 MongoDB transactions for stock changes
-
-
-
 Never send patient name/phone to GROQ
 
 See AGENTS.md and the Architectural & Security Design document for full rules.
