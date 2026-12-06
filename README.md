@@ -1,67 +1,95 @@
-# medpoint-api
-MedPoint AI – Clinic Management API
+# MedPoint AI – Clinic Management API
 
-Secure REST API for small clinics in Kampala, Uganda.
-Capstone Project – TechCrush Backend.
+Secure REST API for small clinics in Kampala, Uganda.  
+**Capstone Project – TechCrush Backend**
 
-Stack
-Node.js 20+
-Express.js
-MongoDB + Mongoose
-JWT (Access + Refresh Token Rotation)
-Zod validation
-GROQ AI (triage)
-Nodemailer
-Cloudinary (patient photos)
+## Stack
+- Node.js 20+
+- Express.js
+- MongoDB + Mongoose
+- JWT (Access + Refresh Token Rotation)
+- Zod validation
+- GROQ AI (triage) – coming in Week 2
+- Nodemailer
+- Cloudinary (patient photos)
+- Swagger / OpenAPI
 
-Quick Start (Week 1 Days 1-2)
+## Current Status (Week 1 Complete)
 
-# 1. Install dependencies
+✅ Project foundation + security middleware  
+✅ User model + Auth system (register, login, forgot/reset password, refresh, me)  
+✅ JWT + bcrypt (12 rounds) + RBAC middleware  
+✅ Swagger documentation  
+✅ Ready for Render deployment  
+
+## Quick Start
+
+```bash
+# 1. Install
 npm install
 
-# 2. Create environment file
+# 2. Environment
 cp .env.example .env
-# → Fill in real values (MongoDB Atlas, JWT secrets, etc.)
+# → Fill in real values
 
-# 3. Start development server
+# 3. Run
 npm run dev
+```
 
-Health check:
+- Health:      http://localhost:5000/health
+- Swagger UI:  http://localhost:5000/api-docs
+- OpenAPI JSON: http://localhost:5000/api-docs.json
 
-curl http://localhost:5000/health
+## Auth Endpoints
 
-Folder Structure
+| Method | Endpoint                        | Auth     | Description                  |
+|--------|---------------------------------|----------|------------------------------|
+| POST   | `/api/v1/auth/register`         | Public   | Register staff               |
+| POST   | `/api/v1/auth/login`            | Public   | Login → tokens               |
+| POST   | `/api/v1/auth/forgot-password`  | Public   | Request reset email          |
+| POST   | `/api/v1/auth/reset-password`   | Public   | Reset password with token    |
+| POST   | `/api/v1/auth/refresh`          | Public   | Refresh tokens               |
+| GET    | `/api/v1/auth/me`               | Bearer   | Current user profile         |
 
+## Folder Structure
+
+```
 src/
-  config/          # env, db, cloudinary
-  controllers/
-  routes/
-  models/
-  services/        # GROQ, email, queue
-  middlewares/     # auth, role, validate, error
-  validations/     # Zod schemas
-  utils/           # ApiError, ApiResponse, asyncHandler
-  app.js
-  server.js
+├── config/          # env, db, cloudinary, swagger
+├── controllers/
+├── routes/
+├── models/
+├── services/        # email, (later: groq, queue)
+├── middlewares/     # auth, role, validate, error
+├── validations/     # Zod schemas
+├── utils/           # ApiError, ApiResponse, asyncHandler, jwt
+├── app.js
+└── server.js
+```
 
-Implementation Roadmap
+## Security Highlights
 
-Week 1: Foundation + Auth
+- bcryptjs (12 rounds)
+- JWT Access (15m) + Refresh (7d) with rotation
+- Password reset tokens hashed (SHA-256), expire in 10 min
+- Zod validation with `.strict()`
+- helmet, cors allowlist, express-mongo-sanitize, hpp
+- Rate limiting (global + stricter on auth)
+- Central error handler (no stack traces in production)
 
-Week 2: Patients + Triage AI + Appointments
+## Deployment
 
-Week 3: Queue + Drugs + Inventory
+See [DEPLOY.md](./DEPLOY.md) for full Render deployment instructions.
 
-Week 4: Prescriptions + Transactions + Reports
+## Roadmap
 
-Week 5: Hardening + Docs + Defense
+| Week | Focus                                      | Status     |
+|------|--------------------------------------------|------------|
+| 1    | Foundation + Auth + Swagger                | ✅ Done    |
+| 2    | Patients + GROQ Triage + Appointments      | Next       |
+| 3    | Queue + Drugs + Inventory                  | Pending    |
+| 4    | Prescriptions + Transactions + Reports     | Pending    |
+| 5    | Hardening + Docs + Defense                 | Pending    |
 
-Security Highlights
-bcryptjs (12 rounds)
-JWT 15m access + 7d refresh with rotation
-RBAC middleware
-Zod + express-mongo-sanitize + helmet + hpp + rate limiting
-MongoDB transactions for stock changes
-Never send patient name/phone to GROQ
-
-See AGENTS.md and the Architectural & Security Design document for full rules.
+## License
+ISC

@@ -5,11 +5,14 @@ import morgan from "morgan";
 import mongoSanitize from "express-mongo-sanitize";
 import hpp from "hpp";
 import rateLimit from "express-rate-limit";
+import swaggerUi from "swagger-ui-express";
 
 import env from "./config/env.js";
+import swaggerSpec from "./config/swagger.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
 import { ApiResponse } from "./utils/ApiResponse.js";
 import { asyncHandler } from "./utils/asyncHandler.js";
+import authRoutes from "./routes/auth.routes.js";
 
 const app = express();
 
@@ -18,7 +21,12 @@ const app = express();
 // ---------------------------------------------------------------------------
 
 // Secure HTTP headers
-app.use(helmet());
+// Note: We slightly relax helmet for Swagger UI in development
+app.use(
+  helmet({
+    contentSecurityPolicy: env.NODE_ENV === "production" ? undefined : false,
+  })
+);
 
 // CORS – allowlist only the frontend origin (never "*")
 app.use(
@@ -40,7 +48,7 @@ app.use(mongoSanitize());
 // Prevent HTTP Parameter Pollution
 app.use(hpp());
 
-// Rate limiting (global)
+// Global rate limiting
 const limiter = rateLimit({
   windowMs: env.RATE_LIMIT_WINDOW_MS,
   max: env.RATE_LIMIT_MAX,
@@ -53,10 +61,44 @@ const limiter = rateLimit({
 });
 app.use("/api", limiter);
 
+// Stricter rate limit for authentication endpoints (brute-force protection)
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // 10 attempts per window
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many login attempts. Please try again after 15 minutes.",
+  },
+});
+
 // Request logging (development only)
 if (env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 }
+
+// ---------------------------------------------------------------------------
+// Swagger Documentation
+// Available at: http://localhost:5000/api-docs
+// ---------------------------------------------------------------------------
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec, {
+    customSiteTitle: "MedPoint AI API Docs",
+    customCss: ".swagger-ui .topbar { display: none }",
+    swaggerOptions: {
+      persistAuthorization: true, // Keep JWT token after page refresh
+    },
+  })
+);
+
+// Raw OpenAPI JSON (useful for Postman / external tools)
+app.get("/api-docs.json", (req, res) => {
+  res.setHeader("Content-Type", "application/json");
+  res.send(swaggerSpec);
+});
 
 // ---------------------------------------------------------------------------
 // Health check (no auth required)
@@ -70,26 +112,32 @@ if (env.NODE_ENV === "development") {
  *     responses:
  *       200:
  *         description: API is healthy
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiResponse'
  */
 app.get(
   "/health",
   asyncHandler(async (req, res) => {
     res.status(200).json(
-      new ApiResponse(200, {
-        status: "ok",
-        environment: env.NODE_ENV,
-        timestamp: new Date().toISOString(),
-      }, "MedPoint AI is running")
+      new ApiResponse(
+        200,
+        {
+          status: "ok",
+          environment: env.NODE_ENV,
+          timestamp: new Date().toISOString(),
+        },
+        "MedPoint AI is running"
+      )
     );
   })
 );
 
 // ---------------------------------------------------------------------------
-// API Routes (will be mounted here in later days)
-// Base path: /api/v1
+// API Routes – Base path: /api/v1
 // ---------------------------------------------------------------------------
-// import authRoutes from "./routes/auth.routes.js";
-// app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/auth", authLimiter, authRoutes);
 
 // ---------------------------------------------------------------------------
 // 404 handler
