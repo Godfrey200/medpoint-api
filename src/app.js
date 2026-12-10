@@ -13,6 +13,7 @@ import errorMiddleware from "./middlewares/error.middleware.js";
 import { ApiResponse } from "./utils/ApiResponse.js";
 import { asyncHandler } from "./utils/asyncHandler.js";
 import authRoutes from "./routes/auth.routes.js";
+import patientRoutes from "./routes/patient.routes.js";
 
 const app = express();
 
@@ -138,6 +139,7 @@ app.get(
 // API Routes – Base path: /api/v1
 // ---------------------------------------------------------------------------
 app.use("/api/v1/auth", authLimiter, authRoutes);
+app.use("/api/v1/patients", patientRoutes);
 
 // ---------------------------------------------------------------------------
 // 404 handler
