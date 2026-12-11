@@ -125,4 +125,56 @@ export const sendAppointmentConfirmation = async ({
   }
 };
 
-export const sendLowStockAlert = async () => {};
+/**
+ * Send low-stock alert email to admin / pharmacist.
+ * Fire-and-forget – never blocks the API.
+ * @param {Object} drug - Drug document
+ */
+export const sendLowStockAlert = async (drug) => {
+  const recipients = process.env.LOW_STOCK_EMAIL || env.EMAIL_USER;
+
+  if (!recipients) return;
+
+  const mailOptions = {
+    from: env.EMAIL_FROM || env.EMAIL_USER,
+    to: recipients,
+    subject: `⚠️ MedPoint AI – Low Stock Alert: ${drug.name}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #dc3545;">Low Stock Alert</h2>
+        <p>The following drug has reached or fallen below its low-stock threshold.</p>
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+          <tr>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Drug</strong></td>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;">${drug.name}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Category</strong></td>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;">${drug.category}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Current Quantity</strong></td>
+            <td style="padding: 8px; border-bottom: 1px solid #eee; color: #dc3545;"><strong>${drug.quantity}</strong></td>
+          </tr>
+          <tr>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Threshold</strong></td>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;">${drug.lowStockThreshold}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Unit</strong></td>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;">${drug.unit || "units"}</td>
+          </tr>
+        </table>
+        <p>Please restock as soon as possible.</p>
+        <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
+        <p style="color: #999; font-size: 12px;">MedPoint AI – Clinic Management System</p>
+      </div>
+    `,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+  } catch (error) {
+    console.error(`[Email] Low stock alert failed for ${drug.name}:`, error.message);
+  }
+};

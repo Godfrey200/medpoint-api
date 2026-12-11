@@ -16,6 +16,8 @@ import authRoutes from "./routes/auth.routes.js";
 import patientRoutes from "./routes/patient.routes.js";
 import triageRoutes from "./routes/triage.routes.js";
 import appointmentRoutes from "./routes/appointment.routes.js";
+import drugRoutes from "./routes/drug.routes.js";
+import prescriptionRoutes from "./routes/prescription.routes.js";
 
 const app = express();
 
@@ -144,6 +146,8 @@ app.use("/api/v1/auth", authLimiter, authRoutes);
 app.use("/api/v1/patients", patientRoutes);
 app.use("/api/v1/triage", triageRoutes);
 app.use("/api/v1/appointments", appointmentRoutes);
+app.use("/api/v1/drugs", drugRoutes);
+app.use("/api/v1/prescriptions", prescriptionRoutes);
 
 // ---------------------------------------------------------------------------
 // 404 handler
