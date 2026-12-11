@@ -1,6 +1,11 @@
 import nodemailer from "nodemailer";
 import env from "../config/env.js";
 
+/**
+ * Create reusable transporter.
+ * Development: Gmail + App Password
+ * Production: can be swapped to Resend / SendGrid later.
+ */
 const transporter = nodemailer.createTransport({
   host: env.EMAIL_HOST,
   port: env.EMAIL_PORT,
@@ -11,6 +16,12 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+/**
+ * Send password reset email (fire-and-forget style – never blocks the API response).
+ * @param {string} to - User email
+ * @param {string} resetToken - Plain reset token
+ * @param {string} name - User name
+ */
 export const sendPasswordReset = async (to, resetToken, name) => {
   const resetUrl = `${env.CLIENT_URL}/reset-password?token=${resetToken}`;
 
@@ -41,13 +52,77 @@ export const sendPasswordReset = async (to, resetToken, name) => {
     `,
   };
 
+  // Fire-and-forget: we don't await in the controller so the API responds immediately.
+  // Errors are logged but do not crash the request.
   try {
     await transporter.sendMail(mailOptions);
     console.log(`[Email] Password reset sent to ${to}`);
   } catch (error) {
     console.error(`[Email] Failed to send password reset to ${to}:`, error.message);
+    // Do not throw – email failure should not break the API response
   }
 };
 
-export const sendAppointmentConfirmation = async () => {};
+/**
+ * Send appointment confirmation email (fire-and-forget).
+ * Currently patients only have phone numbers – this is ready for when email is added.
+ * @param {Object} options
+ * @param {string} options.patientName
+ * @param {string} options.doctorName
+ * @param {string} options.date - YYYY-MM-DD
+ * @param {string} options.timeSlot
+ * @param {string|null} options.to - recipient email (optional)
+ */
+export const sendAppointmentConfirmation = async ({
+  patientName,
+  doctorName,
+  date,
+  timeSlot,
+  to,
+}) => {
+  if (!to) {
+    // No email on patient record yet – skip silently
+    return;
+  }
+
+  const mailOptions = {
+    from: env.EMAIL_FROM || env.EMAIL_USER,
+    to,
+    subject: "MedPoint AI – Appointment Confirmation",
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #0d6efd;">MedPoint AI</h2>
+        <p>Hello ${patientName},</p>
+        <p>Your appointment has been confirmed.</p>
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+          <tr>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Doctor</strong></td>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;">${doctorName}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Date</strong></td>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;">${date}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Time</strong></td>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;">${timeSlot}</td>
+          </tr>
+        </table>
+        <p>Please arrive 10–15 minutes early. Bring any previous medical records if available.</p>
+        <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
+        <p style="color: #999; font-size: 12px;">
+          MedPoint AI – Clinic Management System
+        </p>
+      </div>
+    `,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+  } catch (error) {
+    // Log only – never fail the API because of email
+    console.error(`[Email] Appointment confirmation failed:`, error.message);
+  }
+};
+
 export const sendLowStockAlert = async () => {};

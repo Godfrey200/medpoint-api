@@ -15,6 +15,7 @@ import { asyncHandler } from "./utils/asyncHandler.js";
 import authRoutes from "./routes/auth.routes.js";
 import patientRoutes from "./routes/patient.routes.js";
 import triageRoutes from "./routes/triage.routes.js";
+import appointmentRoutes from "./routes/appointment.routes.js";
 
 const app = express();
 
@@ -142,6 +143,7 @@ app.get(
 app.use("/api/v1/auth", authLimiter, authRoutes);
 app.use("/api/v1/patients", patientRoutes);
 app.use("/api/v1/triage", triageRoutes);
+app.use("/api/v1/appointments", appointmentRoutes);
 
 // ---------------------------------------------------------------------------
 // 404 handler
