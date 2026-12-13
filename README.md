@@ -201,11 +201,11 @@ src/
 
 | Document | Description |
 |----------|-------------|
-| [PHASE1_DOCUMENTATION.md](./docs/PHASE1_DOCUMENTATION.md) | Foundation + Auth + Deploy |
-| [PHASE2_DOCUMENTATION.md](./docs/PHASE2_DOCUMENTATION.md) | Patients + AI Triage |
-| [PHASE3_DOCUMENTATION.md](./docs/PHASE3_DOCUMENTATION.md) | Appointments |
-| [PHASE4_DOCUMENTATION.md](./docs/PHASE4_DOCUMENTATION.md) | Drugs + Prescriptions |
-| [PHASE5_DOCUMENTATION.md](./docs/PHASE5_DOCUMENTATION.md) | Queue Management |
+| [PHASE1_DOCUMENTATION.md](./docs/Phase-1_Documentation.md) | Foundation + Auth + Deploy |
+| [PHASE2_DOCUMENTATION.md](./docs/Phase-2_Documentation.md) | Patients + AI Triage |
+| [PHASE3_DOCUMENTATION.md](./docs/Phase-3_Documentation.md) | Appointments |
+| [PHASE4_DOCUMENTATION.md](./docs/Phase-4_Documentation.md) | Drugs + Prescriptions |
+| [PHASE5_DOCUMENTATION.md](./docs/Phase-5_Documentation.md) | Queue Management |
 | [DEPLOY.md](./DEPLOY.md) | Render deployment guide |
 
 ---
