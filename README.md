@@ -200,4 +200,4 @@ See [DEPLOY.md](./DEPLOY.md) for environment variables and deployment steps.
 ---
 
 ## License
-ISC
+MIT
