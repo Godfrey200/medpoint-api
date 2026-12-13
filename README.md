@@ -1,4 +1,5 @@
 # MedPoint AI – Clinic Management API
+
 Secure, production-ready REST API for small clinics in Kampala, Uganda.  
 **Capstone Project – TechCrush Backend**
 
@@ -32,6 +33,7 @@ Secure, production-ready REST API for small clinics in Kampala, Uganda.
 | **Phase 2** | Patients + GROQ AI Triage + Logging/Audit | ✅ Completed |
 | **Phase 3** | Appointments (booking, double-booking prevention) | ✅ Completed |
 | **Phase 4** | Drug Inventory + Prescriptions (transactions) | ✅ Completed |
+| **Phase 5** | Queue Management | ✅ Completed |
 
 ---
 
@@ -66,6 +68,13 @@ Secure, production-ready REST API for small clinics in Kampala, Uganda.
 - Prescription creation with **MongoDB transaction** (atomic stock reduction)
 - Dispense / Cancel prescription with proper RBAC
 - Insufficient stock is safely rejected
+
+### Phase 5 – Queue Management
+- Patient check-in with daily ticket numbers
+- Priority from triage urgency (HIGH → MEDIUM → LOW)
+- Status flow: waiting → called → in-progress → completed (or skipped/cancelled)
+- “Next patient” helper for doctors/nurses
+- Prevents duplicate active queue entries
 
 ---
 
@@ -144,6 +153,15 @@ npm run dev
 | GET | `/:id` | Admin, Doctor, Pharmacist, Nurse |
 | PATCH | `/:id/status` | Admin, Doctor, Pharmacist |
 
+### Queue (`/api/v1/queue`)
+| Method | Endpoint | Access |
+|--------|----------|--------|
+| POST | `/` | Admin, Nurse |
+| GET | `/` | Admin, Nurse, Doctor |
+| GET | `/next` | Admin, Nurse, Doctor |
+| GET | `/:id` | Admin, Nurse, Doctor |
+| PATCH | `/:id/status` | Admin, Nurse, Doctor |
+
 ---
 
 ## Folder Structure
@@ -151,9 +169,9 @@ npm run dev
 ```
 src/
 ├── config/           # env (Zod), db, cloudinary, swagger
-├── controllers/      # auth, patient, triage, appointment, drug, prescription
+├── controllers/      # auth, patient, triage, appointment, drug, prescription, queue
 ├── routes/           # matching route files
-├── models/           # User, Patient, Appointment, Drug, Prescription, AuditLog
+├── models/           # User, Patient, Appointment, Drug, Prescription, Queue, AuditLog
 ├── services/         # email, groq, audit
 ├── middlewares/      # auth, role, validate, error
 ├── validations/      # Zod schemas
@@ -179,6 +197,19 @@ src/
 
 ---
 
+## Documentation
+
+| Document | Description |
+|----------|-------------|
+| [PHASE1_DOCUMENTATION.md](./docs/PHASE1_DOCUMENTATION.md) | Foundation + Auth + Deploy |
+| [PHASE2_DOCUMENTATION.md](./docs/PHASE2_DOCUMENTATION.md) | Patients + AI Triage |
+| [PHASE3_DOCUMENTATION.md](./docs/PHASE3_DOCUMENTATION.md) | Appointments |
+| [PHASE4_DOCUMENTATION.md](./docs/PHASE4_DOCUMENTATION.md) | Drugs + Prescriptions |
+| [PHASE5_DOCUMENTATION.md](./docs/PHASE5_DOCUMENTATION.md) | Queue Management |
+| [DEPLOY.md](./DEPLOY.md) | Render deployment guide |
+
+---
+
 ## Deployment
 
 Deployed on **Render** (free tier).  
@@ -196,8 +227,10 @@ See [DEPLOY.md](./DEPLOY.md) for environment variables and deployment steps.
 | 2 | Patients + GROQ Triage + Logging | ✅ Done |
 | 3 | Appointments | ✅ Done |
 | 4 | Drugs + Prescriptions (transactions) | ✅ Done |
+| 5 | Queue Management | ✅ Done |
 
 ---
 
 ## License
+
 MIT
