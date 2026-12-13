@@ -18,6 +18,7 @@ import triageRoutes from "./routes/triage.routes.js";
 import appointmentRoutes from "./routes/appointment.routes.js";
 import drugRoutes from "./routes/drug.routes.js";
 import prescriptionRoutes from "./routes/prescription.routes.js";
+import queueRoutes from "./routes/queue.routes.js";
 
 const app = express();
 
@@ -94,7 +95,7 @@ app.use(
     customSiteTitle: "MedPoint AI API Docs",
     customCss: ".swagger-ui .topbar { display: none }",
     swaggerOptions: {
-      persistAuthorization: true, // Keep JWT token after page refresh
+      persistAuthorization: true, // To Keep JWT token after page refresh
     },
   })
 );
@@ -148,6 +149,7 @@ app.use("/api/v1/triage", triageRoutes);
 app.use("/api/v1/appointments", appointmentRoutes);
 app.use("/api/v1/drugs", drugRoutes);
 app.use("/api/v1/prescriptions", prescriptionRoutes);
+app.use("/api/v1/queues", queueRoutes);
 
 // ---------------------------------------------------------------------------
 // 404 handler
