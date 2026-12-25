@@ -26,6 +26,12 @@ export const createPatientSchema = z
         /^(\+?256|0)?[7][0-9]{8}$/,
         "Please provide a valid Ugandan phone number (e.g. 0700123456 or +256700123456)"
       ),
+    email: z
+      .string()
+      .email("Please provide a valid email address")
+      .toLowerCase()
+      .trim()
+      .optional(),
     gender: z.enum(["male", "female", "other"], {
       errorMap: () => ({ message: "Gender must be male, female or other" }),
     }),
@@ -58,6 +64,13 @@ export const updatePatientSchema = z
         "Please provide a valid Ugandan phone number"
       )
       .optional(),
+    email: z
+      .string()
+      .email("Please provide a valid email address")
+      .toLowerCase()
+      .trim()
+      .optional()
+      .nullable(),
     gender: z.enum(["male", "female", "other"]).optional(),
     dob: z
       .string()

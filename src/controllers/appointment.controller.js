@@ -81,8 +81,6 @@ export const createAppointment = asyncHandler(async (req, res) => {
     metadata: { patientId, doctorId, timeSlot },
   });
 
-  // Send confirmation email if patient has email (currently we only have phone)
-  // For now we log; later we can extend Patient with optional email
   logger.info("Appointment created", {
     appointmentId: appointment._id,
     patient: patient.fullName,
@@ -90,13 +88,13 @@ export const createAppointment = asyncHandler(async (req, res) => {
     timeSlot,
   });
 
-  // Non-blocking email (placeholder until patient email is added)
+  // Non-blocking – only sends if patient has an email on record
   sendAppointmentConfirmation({
     patientName: patient.fullName,
     doctorName: doctor.name,
     date: appointmentDate.toISOString().split("T")[0],
     timeSlot,
-    to: null, // no email on patient yet
+    to: patient.email || null,
   }).catch(() => {});
 
   res

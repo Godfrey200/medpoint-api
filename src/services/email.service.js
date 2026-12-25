@@ -178,3 +178,86 @@ export const sendLowStockAlert = async (drug) => {
     console.error(`[Email] Low stock alert failed for ${drug.name}:`, error.message);
   }
 };
+
+/**
+ * Notify patient that they have been called from the queue.
+ * Skips silently if no email is available.
+ */
+export const sendQueueCalledNotification = async ({
+  to,
+  patientName,
+  ticketNumber,
+  doctorName,
+}) => {
+  if (!to) return;
+
+  const mailOptions = {
+    from: env.EMAIL_FROM || env.EMAIL_USER,
+    to,
+    subject: `MedPoint AI – You have been called (Ticket #${ticketNumber})`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #0d6efd;">MedPoint AI</h2>
+        <p>Hello ${patientName},</p>
+        <p>Your ticket number <strong>#${ticketNumber}</strong> has been called.</p>
+        ${
+          doctorName
+            ? `<p>Please proceed to see <strong>${doctorName}</strong>.</p>`
+            : "<p>Please proceed to the consultation area.</p>"
+        }
+        <p>Thank you for your patience.</p>
+        <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
+        <p style="color: #999; font-size: 12px;">MedPoint AI – Clinic Management System</p>
+      </div>
+    `,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+  } catch (error) {
+    console.error(`[Email] Queue called notification failed:`, error.message);
+  }
+};
+
+/**
+ * Notify patient that their prescription has been dispensed.
+ * Skips silently if no email is available.
+ */
+export const sendPrescriptionDispensedNotification = async ({
+  to,
+  patientName,
+  drugNames,
+}) => {
+  if (!to) return;
+
+  const drugsList =
+    Array.isArray(drugNames) && drugNames.length
+      ? `<ul>${drugNames.map((n) => `<li>${n}</li>`).join("")}</ul>`
+      : "<p>Your prescribed medication is ready.</p>";
+
+  const mailOptions = {
+    from: env.EMAIL_FROM || env.EMAIL_USER,
+    to,
+    subject: "MedPoint AI – Prescription Ready for Collection",
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #0d6efd;">MedPoint AI</h2>
+        <p>Hello ${patientName},</p>
+        <p>Your prescription has been dispensed and is ready for collection.</p>
+        ${drugsList}
+        <p>Please collect it from the pharmacy counter. Bring a valid ID if required.</p>
+        <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
+        <p style="color: #999; font-size: 12px;">MedPoint AI – Clinic Management System</p>
+      </div>
+    `,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+  } catch (error) {
+    console.error(
+      `[Email] Prescription dispensed notification failed:`,
+      error.message
+    );
+  }
+};
