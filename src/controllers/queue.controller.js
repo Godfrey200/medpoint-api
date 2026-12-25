@@ -5,6 +5,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { createAuditLog } from "../services/audit.service.js";
+import { sendQueueCalledNotification } from "../services/email.service.js";
 import logger from "../utils/logger.js";
 
 /**
@@ -253,7 +254,7 @@ export const updateQueueStatus = asyncHandler(async (req, res) => {
   await entry.save();
 
   await entry.populate([
-    { path: "patientId", select: "fullName phone gender" },
+    { path: "patientId", select: "fullName phone email gender" },
     { path: "appointmentId", select: "date timeSlot status" },
     { path: "doctorId", select: "name email role" },
     { path: "createdBy", select: "name email role" },
@@ -267,6 +268,16 @@ export const updateQueueStatus = asyncHandler(async (req, res) => {
     req,
     metadata: { newStatus: status, ticketNumber: entry.ticketNumber },
   });
+
+  // Notify patient when called (non-blocking)
+  if (status === "called" && entry.patientId?.email) {
+    sendQueueCalledNotification({
+      to: entry.patientId.email,
+      patientName: entry.patientId.fullName,
+      ticketNumber: entry.ticketNumber,
+      doctorName: entry.doctorId?.name || null,
+    }).catch(() => {});
+  }
 
   res
     .status(200)

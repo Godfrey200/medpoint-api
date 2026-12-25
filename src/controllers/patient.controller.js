@@ -2,6 +2,8 @@ import Patient from "../models/Patient.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { createAuditLog } from "../services/audit.service.js";
+import logger from "../utils/logger.js";
 
 /**
  * @desc    Create a new patient
@@ -9,9 +11,9 @@ import { ApiResponse } from "../utils/ApiResponse.js";
  * @access  Private (Nurse, Admin)
  */
 export const createPatient = asyncHandler(async (req, res) => {
-  const { fullName, phone, gender, dob, bloodGroup, emergencyContact } = req.body;
+  const { fullName, phone, email, gender, dob, bloodGroup, emergencyContact } =
+    req.body;
 
-  // Check if phone already exists
   const existingPatient = await Patient.findOne({ phone });
   if (existingPatient) {
     throw new ApiError(400, "A patient with this phone number already exists");
@@ -20,6 +22,7 @@ export const createPatient = asyncHandler(async (req, res) => {
   const patient = await Patient.create({
     fullName,
     phone,
+    email: email || undefined,
     gender,
     dob: new Date(dob),
     bloodGroup: bloodGroup || "unknown",
@@ -27,8 +30,23 @@ export const createPatient = asyncHandler(async (req, res) => {
     createdBy: req.user._id,
   });
 
-  // Populate createdBy for response
   await patient.populate("createdBy", "name email role");
+
+  // Audit log
+  await createAuditLog({
+    action: "PATIENT_CREATE",
+    performedBy: req.user._id,
+    resourceType: "Patient",
+    resourceId: patient._id,
+    metadata: { fullName: patient.fullName, phone: patient.phone },
+    req,
+  });
+
+  logger.info("Patient created", {
+    patientId: patient._id,
+    createdBy: req.user._id,
+    phone: patient.phone,
+  });
 
   res
     .status(201)
@@ -45,7 +63,6 @@ export const getPatients = asyncHandler(async (req, res) => {
 
   const query = { isActive: true };
 
-  // Search by name or phone
   if (search) {
     query.$or = [
       { fullName: { $regex: search, $options: "i" } },
@@ -113,7 +130,6 @@ export const updatePatient = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Patient not found");
   }
 
-  // If phone is being updated, check uniqueness
   if (req.body.phone && req.body.phone !== patient.phone) {
     const phoneExists = await Patient.findOne({ phone: req.body.phone });
     if (phoneExists) {
@@ -121,10 +137,10 @@ export const updatePatient = asyncHandler(async (req, res) => {
     }
   }
 
-  // Update allowed fields
   const allowedFields = [
     "fullName",
     "phone",
+    "email",
     "gender",
     "dob",
     "bloodGroup",
@@ -132,8 +148,11 @@ export const updatePatient = asyncHandler(async (req, res) => {
     "isActive",
   ];
 
+  const changes = {};
+
   allowedFields.forEach((field) => {
     if (req.body[field] !== undefined) {
+      changes[field] = req.body[field];
       if (field === "dob") {
         patient[field] = new Date(req.body[field]);
       } else {
@@ -144,6 +163,22 @@ export const updatePatient = asyncHandler(async (req, res) => {
 
   await patient.save();
   await patient.populate("createdBy", "name email role");
+
+  // Audit log
+  await createAuditLog({
+    action: "PATIENT_UPDATE",
+    performedBy: req.user._id,
+    resourceType: "Patient",
+    resourceId: patient._id,
+    metadata: { updatedFields: Object.keys(changes) },
+    req,
+  });
+
+  logger.info("Patient updated", {
+    patientId: patient._id,
+    updatedBy: req.user._id,
+    fields: Object.keys(changes),
+  });
 
   res
     .status(200)
@@ -164,6 +199,21 @@ export const deletePatient = asyncHandler(async (req, res) => {
 
   patient.isActive = false;
   await patient.save();
+
+  // Audit log
+  await createAuditLog({
+    action: "PATIENT_DELETE",
+    performedBy: req.user._id,
+    resourceType: "Patient",
+    resourceId: patient._id,
+    metadata: { fullName: patient.fullName, phone: patient.phone },
+    req,
+  });
+
+  logger.info("Patient deactivated", {
+    patientId: patient._id,
+    deletedBy: req.user._id,
+  });
 
   res
     .status(200)

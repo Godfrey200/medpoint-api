@@ -6,7 +6,10 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { createAuditLog } from "../services/audit.service.js";
-import { sendLowStockAlert } from "../services/email.service.js";
+import {
+  sendLowStockAlert,
+  sendPrescriptionDispensedNotification,
+} from "../services/email.service.js";
 import logger from "../utils/logger.js";
 
 /**
@@ -273,7 +276,7 @@ export const updatePrescriptionStatus = asyncHandler(async (req, res) => {
   await prescription.populate([
     { path: "appointmentId", select: "date timeSlot status" },
     { path: "doctorId", select: "name email role" },
-    { path: "patientId", select: "fullName phone" },
+    { path: "patientId", select: "fullName phone email" },
     { path: "drugs.drugId", select: "name category unit" },
     { path: "dispensedBy", select: "name email role" },
   ]);
@@ -286,6 +289,19 @@ export const updatePrescriptionStatus = asyncHandler(async (req, res) => {
     req,
     metadata: { newStatus: status },
   });
+
+  // Notify patient when prescription is dispensed (non-blocking)
+  if (status === "dispensed" && prescription.patientId?.email) {
+    const drugNames = (prescription.drugs || [])
+      .map((d) => d.drugId?.name)
+      .filter(Boolean);
+
+    sendPrescriptionDispensedNotification({
+      to: prescription.patientId.email,
+      patientName: prescription.patientId.fullName,
+      drugNames,
+    }).catch(() => {});
+  }
 
   res
     .status(200)

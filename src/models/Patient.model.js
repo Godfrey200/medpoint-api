@@ -26,6 +26,17 @@ const patientSchema = new mongoose.Schema(
         "Please provide a valid Ugandan phone number",
       ],
     },
+    
+    // Optional – enables appointment, queue and prescription email notifications
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      match: [
+        /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
+        "Please provide a valid email address",
+      ],
+    },
     gender: {
       type: String,
       enum: {

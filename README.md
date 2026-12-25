@@ -34,6 +34,7 @@ Secure, production-ready REST API for small clinics in Kampala, Uganda.
 | **Phase 3** | Appointments (booking, double-booking prevention) | ✅ Completed |
 | **Phase 4** | Drug Inventory + Prescriptions (transactions) | ✅ Completed |
 | **Phase 5** | Queue Management | ✅ Completed |
+| **Phase 6** | Email Notifications | ✅ Completed |
 
 ---
 
@@ -75,6 +76,13 @@ Secure, production-ready REST API for small clinics in Kampala, Uganda.
 - Status flow: waiting → called → in-progress → completed (or skipped/cancelled)
 - “Next patient” helper for doctors/nurses
 - Prevents duplicate active queue entries
+
+### Phase 6 – Email Notifications
+- Optional patient email (phone remains required)
+- Appointment confirmation email
+- Queue “you have been called” notification
+- Prescription dispensed notification
+- All emails fire-and-forget (never block the API)
 
 ---
 
@@ -201,11 +209,11 @@ src/
 
 | Document | Description |
 |----------|-------------|
-| [PHASE1_DOCUMENTATION.md](./docs/Phase-1_Documentation.md) | Foundation + Auth + Deploy |
-| [PHASE2_DOCUMENTATION.md](./docs/Phase-2_Documentation.md) | Patients + AI Triage |
-| [PHASE3_DOCUMENTATION.md](./docs/Phase-3_Documentation.md) | Appointments |
-| [PHASE4_DOCUMENTATION.md](./docs/Phase-4_Documentation.md) | Drugs + Prescriptions |
-| [PHASE5_DOCUMENTATION.md](./docs/Phase-5_Documentation.md) | Queue Management |
+| [PHASE1_DOCUMENTATION.md](./docs/PHASE1_DOCUMENTATION.md) | Foundation + Auth + Deploy |
+| [PHASE2_DOCUMENTATION.md](./docs/PHASE2_DOCUMENTATION.md) | Patients + AI Triage |
+| [PHASE3_DOCUMENTATION.md](./docs/PHASE3_DOCUMENTATION.md) | Appointments |
+| [PHASE4_DOCUMENTATION.md](./docs/PHASE4_DOCUMENTATION.md) | Drugs + Prescriptions |
+| [PHASE5_DOCUMENTATION.md](./docs/PHASE5_DOCUMENTATION.md) | Queue Management |
 | [DEPLOY.md](./DEPLOY.md) | Render deployment guide |
 
 ---
@@ -228,9 +236,10 @@ See [DEPLOY.md](./DEPLOY.md) for environment variables and deployment steps.
 | 3 | Appointments | ✅ Done |
 | 4 | Drugs + Prescriptions (transactions) | ✅ Done |
 | 5 | Queue Management | ✅ Done |
+| 6 | Email Notifications | ✅ Done |
 
 ---
 
 ## License
 
-MIT
+ISC
